@@ -62,6 +62,17 @@ class TranslitTest(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertEqual(to_cyrillic(to_latin(word)), word)
 
+    def test_russian_readme_examples(self):
+        examples = [
+            ("Панҷакент", False, "Panjakent"),
+            ("Ширин", False, "Shirin"),
+            ("дӯстӣ", False, "dūstī"),
+            ("дӯстӣ", True, "dusti"),
+        ]
+        for word, ascii_only, expected in examples:
+            with self.subTest(word=word, ascii_only=ascii_only):
+                self.assertEqual(to_latin(word, ascii_only=ascii_only), expected)
+
     def test_non_letters_untouched(self):
         self.assertEqual(to_latin("2026, ok!"), "2026, ok!")
 
@@ -92,6 +103,9 @@ class CliTest(unittest.TestCase):
         self.assertEqual(self.run_cli("cyrillic", "Dushanbe"), "Душанбе")
         self.assertEqual(self.run_cli("number", "2026"), "ду ҳазору бисту шаш")
         self.assertEqual(self.run_cli("number", "--ordinal", "2"), "дуюм")
+
+    def test_russian_readme_cli_example(self):
+        self.assertEqual(self.run_cli("latin", "--ascii", "дӯстӣ"), "dusti")
 
 
 if __name__ == "__main__":
